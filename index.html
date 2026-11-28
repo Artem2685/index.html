@@ -3,343 +3,132 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Калькулятор изогнутой части арки</title>
+<title>Калькулятор внутреннего контура (отступ 11 мм)</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; background: #f5f6f8; color: #222; }
-  h1 { font-size: 1.4rem; }
-  h2 { font-size: 1.1rem; margin-top: 1.8rem; border-bottom: 2px solid #007bff; padding-bottom: 0.3rem; }
-  .card { background: #fff; border-radius: 8px; padding: 1rem 1.2rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 1rem; }
-  label { display: inline-block; min-width: 170px; margin: 0.3rem 0; }
-  input[type=number] { width: 110px; padding: 0.35rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
-  button { padding: 0.55rem 1.1rem; font-size: 1rem; cursor: pointer; background: #007bff; color: #fff; border: none; border-radius: 4px; margin: 0.4rem 0.3rem 0.4rem 0; }
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+  textarea { width: 100%; height: 140px; font-family: monospace; font-size: 14px; }
+  button { padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 4px; }
   button:hover { background: #0056b3; }
-  button.secondary { background: #6c757d; }
-  button.secondary:hover { background: #565e64; }
-  button.danger { background: #dc3545; }
-  button.danger:hover { background: #b02a37; }
-  .result { margin-top: 1rem; padding: 1rem; border-radius: 6px; background: #e7f5ff; border: 1px solid #b6dcff; font-size: 1.05rem; }
-  .result .big { font-size: 1.8rem; font-weight: bold; color: #0056b3; }
-  .warn { background: #fff3cd; border-color: #ffe69c; }
-  .err { background: #f8d7da; border-color: #f5c6cb; color: #842029; }
-  table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.95rem; }
-  th, td { border: 1px solid #dee2e6; padding: 0.4rem 0.5rem; text-align: center; }
-  th { background: #e9ecef; }
-  tr:nth-child(even) td { background: #f8f9fa; }
-  .small { font-size: 0.85rem; color: #666; }
-  .row { margin: 0.3rem 0; }
+  .result { margin-top: 1.5rem; padding: 1rem; background: #f8f9fa; border-radius: 6px; border: 1px solid #dee2e6; white-space: pre-wrap; font-family: monospace; }
+  .error { color: #dc3545; background: #f8d7da; border-color: #f5c6cb; }
+  h2 { margin-top: 1.5rem; font-size: 1.2rem; }
+  .hint { color: #6c757d; font-size: 0.9rem; }
 </style>
 </head>
 <body>
 
-<h1>Калькулятор изогнутой части арки</h1>
+<h1>Калькулятор внутреннего контура</h1>
+<p class="hint">
+  Введите координаты вершин фигуры <strong>по часовой стрелке</strong> (или против — библиотека сама определит направление).<br>
+  Каждая вершина — это пара <code>x, y</code> в миллиметрах. Можно вводить по одной паре в строке или всё в одной строке через пробел/запятую.
+</p>
 
-<!-- ===================== РАСЧЁТ ===================== -->
-<h2>1. Расчёт</h2>
-<div class="card">
-  <div class="row">
-    <label>Ширина дуги W, мм:</label>
-    <input type="number" id="wInput" step="0.1" min="1" placeholder="410">
-  </div>
-  <div class="row">
-    <label>Высота дуги H, мм:</label>
-    <input type="number" id="hInput" step="0.1" min="1" placeholder="205">
-  </div>
+<label for="verticesInput"><strong>Координаты вершин (x, y):</strong></label><br>
+<textarea id="verticesInput" placeholder="Пример для трапеции:
+0, 0
+660, 0
+721, 850
+0, 1140"></textarea>
 
-  <div class="row small" style="margin-top:0.6rem;">
-    Если арка со стойками — введите общую высоту и высоту стоек, приложение посчитает H дуги:
-  </div>
-  <div class="row">
-    <label>Общая высота, мм:</label>
-    <input type="number" id="totalInput" step="0.1" min="1" placeholder="800">
-    <label style="min-width:auto; margin-left:0.8rem;">Стойки, мм:</label>
-    <input type="number" id="postInput" step="0.1" min="0" placeholder="595">
-    <button class="secondary" id="calcHBtn">H = общая − стойки</button>
-  </div>
-
-  <div style="margin-top:0.8rem;">
-    <button id="calcBtn">Рассчитать изогнутую часть</button>
-  </div>
-
-  <div id="resultBox" class="result" style="display:none;"></div>
+<div style="margin-top: 1rem;">
+  <label for="offsetInput"><strong>Отступ внутрь (мм):</strong></label>
+  <input type="number" id="offsetInput" value="11" min="0" step="0.1" style="width: 100px; padding: 0.4rem;">
+  <button id="calculateBtn">Рассчитать</button>
 </div>
 
-<!-- ===================== ЗАМЕРЫ ===================== -->
-<h2>2. Мои замеры (таблица)</h2>
-<div class="card">
-  <div class="row small">
-    Каждый новый фактический замер улучшает точность. Вводите W, H дуги и сколько реально отрезали.
-  </div>
-  <div class="row">
-    <label>W, мм:</label><input type="number" id="addW" step="0.1" min="1">
-    <label style="min-width:auto; margin-left:0.8rem;">H дуги, мм:</label><input type="number" id="addH" step="0.1" min="1">
-    <label style="min-width:auto; margin-left:0.8rem;">Факт. L, мм:</label><input type="number" id="addL" step="0.1" min="1">
-    <button id="addBtn">Добавить замер</button>
-  </div>
-  <div id="tableWrap"></div>
-  <div style="margin-top:0.6rem;">
-    <button class="danger" id="resetBtn">Сбросить к исходным 6 замерам</button>
-  </div>
-</div>
+<div id="result" class="result" style="display: none;"></div>
 
-<script>
-/* ============================================================
-   ИСХОДНЫЕ ЗАМЕРЫ (ваши данные, приведённые к чистым дугам)
-   W = ширина дуги, H = высота дуги, L = ваша длина изогнутой части
-   ============================================================ */
-const DEFAULT_MEASUREMENTS = [
-  { w: 410,  h: 205, l: 637  },  // чистая арка
-  { w: 410,  h: 205, l: 637  },  // со стойками (595), общая 800 → та же дуга
-  { w: 470,  h: 261, l: 764  },  // чистая арка
-  { w: 465,  h: 228, l: 763  },  // чистая арка
-  { w: 1212, h: 665, l: 2005 },  // чистая арка
-  { w: 470,  h: 235, l: 731  }   // со стойками (715), общая 950 → дуга 235
-];
+<script type="module">
+  import { inflatePaths, JoinType, EndType } from 'https://cdn.jsdelivr.net/npm/clipper2-ts@2.0.1-19/dist/clipper2-ts.esm.js';
 
-const STORAGE_KEY = 'arch_measurements_v1';
+  const verticesInput = document.getElementById('verticesInput');
+  const offsetInput = document.getElementById('offsetInput');
+  const calculateBtn = document.getElementById('calculateBtn');
+  const resultDiv = document.getElementById('result');
 
-let measurements = loadMeasurements();
-
-function loadMeasurements() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_MEASUREMENTS.slice();
-    const arr = JSON.parse(raw);
-    if (!Array.isArray(arr) || arr.length === 0) return DEFAULT_MEASUREMENTS.slice();
-    return arr.filter(m => m && m.w > 0 && m.h > 0 && m.l > 0);
-  } catch (e) {
-    return DEFAULT_MEASUREMENTS.slice();
-  }
-}
-
-function saveMeasurements() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(measurements)); } catch (e) {}
-}
-
-/* ============================================================
-   ГЕОМЕТРИЯ ДУГИ
-   По хорде W и стреле H: R = H/2 + W²/(8H), θ = 2·asin(W/(2R))
-   L_геом = R·θ
-   ============================================================ */
-function arcGeometry(w, h) {
-  const R = h / 2 + (w * w) / (8 * h);
-  let ratio = w / (2 * R);
-  if (ratio > 1) ratio = 1;
-  if (ratio < -1) ratio = -1;
-  const theta = 2 * Math.asin(ratio);
-  const L = R * theta;
-  return { R, theta, L };
-}
-
-/* ============================================================
-   ПОИСК БЛИЖАЙШИХ ЗАМЕРОВ И ИНТЕРПОЛЯЦИЯ
-   ============================================================ */
-function findExact(w, h, tol = 2) {
-  return measurements.find(m => Math.abs(m.w - w) <= tol && Math.abs(m.h - h) <= tol);
-}
-
-/* Расстояние в относительных единицах (чтобы W и H были сопоставимы) */
-function relDist(w1, h1, w2, h2) {
-  const dw = (w1 - w2) / Math.max(w2, 1);
-  const dh = (h1 - h2) / Math.max(h2, 1);
-  return Math.sqrt(dw * dw + dh * dh);
-}
-
-/* Интерполяция по обратным расстояниям среди N ближайших замеров.
-   Если ближайший замер очень близко (<5%), берём почти его значение. */
-function interpolate(w, h, n = 4) {
-  const list = measurements.map(m => ({
-    m,
-    d: relDist(w, h, m.w, m.h)
-  })).sort((a, b) => a.d - b.d);
-
-  const nearest = list[0];
-  if (!nearest) return null;
-
-  // Если почти точное попадание — возвращаем его
-  if (nearest.d < 0.02) {
-    return { L: nearest.m.l, source: 'exact', refs: [nearest.m], spread: 0 };
+  function parseVertices(text) {
+    const lines = text.trim().split(/[\n;]+/).filter(line => line.trim() !== '');
+    const points = [];
+    for (const line of lines) {
+      const parts = line.split(/[,\s]+/).filter(p => p !== '');
+      if (parts.length < 2) {
+        throw new Error(`Не удалось распознать строку: "${line}". Ожидается "x, y".`);
+      }
+      const x = parseFloat(parts[0]);
+      const y = parseFloat(parts[1]);
+      if (isNaN(x) || isNaN(y)) {
+        throw new Error(`Некорректные числа в строке: "${line}"`);
+      }
+      points.push({ x, y });
+    }
+    if (points.length < 3) {
+      throw new Error('Нужно минимум 3 вершины.');
+    }
+    return points;
   }
 
-  const take = list.slice(0, Math.min(n, list.length));
-  let wsum = 0, lsum = 0;
-  for (const item of take) {
-    const weight = 1 / Math.pow(item.d + 1e-6, 2);
-    wsum += weight;
-    lsum += weight * item.m.l;
-  }
-  const L = lsum / wsum;
-
-  // Разброс — для оценки точности
-  let variance = 0;
-  for (const item of take) {
-    const weight = 1 / Math.pow(item.d + 1e-6, 2);
-    variance += weight * Math.pow(item.m.l - L, 2);
-  }
-  variance /= wsum;
-  const spread = Math.sqrt(variance);
-
-  return {
-    L,
-    source: 'interp',
-    refs: take.map(t => t.m),
-    spread,
-    nearestDist: nearest.d
-  };
-}
-
-/* ============================================================
-   ОСНОВНОЙ РАСЧЁТ
-   ============================================================ */
-function calculate() {
-  const box = document.getElementById('resultBox');
-  box.style.display = 'none';
-  box.className = 'result';
-
-  const w = parseFloat(document.getElementById('wInput').value);
-  const h = parseFloat(document.getElementById('hInput').value);
-
-  if (!w || w <= 0 || !h || h <= 0) {
-    box.textContent = 'Введите положительные W и H дуги.';
-    box.classList.add('err');
-    box.style.display = 'block';
-    return;
+  function formatPoint(p) {
+    return `(${p.x.toFixed(1)}, ${p.y.toFixed(1)})`;
   }
 
-  // 1) Точное совпадение с замером
-  const exact = findExact(w, h, 2);
-  if (exact) {
-    box.innerHTML = `
-      <div>Ширина W = <b>${w}</b> мм, высота дуги H = <b>${h}</b> мм</div>
-      <div style="margin-top:0.4rem;">Изогнутая часть (по вашему замеру):</div>
-      <div class="big">${exact.l.toFixed(1)} мм</div>
-      <div class="small">Источник: точный замер из таблицы (W=${exact.w}, H=${exact.h}, L=${exact.l}).</div>
-    `;
-    box.style.display = 'block';
-    return;
+  function calculate() {
+    resultDiv.style.display = 'none';
+    resultDiv.classList.remove('error');
+
+    try {
+      const points = parseVertices(verticesInput.value);
+      const offsetDistance = parseFloat(offsetInput.value);
+
+      if (isNaN(offsetDistance) || offsetDistance < 0) {
+        throw new Error('Отступ должен быть неотрицательным числом.');
+      }
+
+      const subject = [points];
+      const offsetPaths = inflatePaths(subject, -offsetDistance, JoinType.Miter, EndType.Polygon);
+
+      if (!offsetPaths || offsetPaths.length === 0) {
+        throw new Error('Внутренний контур не может быть построен. Возможно, отступ слишком велик для данной фигуры.');
+      }
+
+      const innerPoints = offsetPaths[0];
+
+      const sideLengths = [];
+      for (let i = 0; i < innerPoints.length; i++) {
+        const p1 = innerPoints[i];
+        const p2 = innerPoints[(i + 1) % innerPoints.length];
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const length = Math.sqrt(dx * dx + dy * dy);
+        sideLengths.push({ from: formatPoint(p1), to: formatPoint(p2), length });
+      }
+
+      let report = `Исходных вершин: ${points.length}\n`;
+      report += `Отступ внутрь: ${offsetDistance} мм\n`;
+      report += `Внутренний контур (${innerPoints.length} вершин):\n\n`;
+      innerPoints.forEach((p, idx) => {
+        report += `  V${idx + 1}: ${formatPoint(p)}\n`;
+      });
+      report += `\nДлины сторон внутреннего контура (мм):\n`;
+      sideLengths.forEach((side, idx) => {
+        report += `  Сторона ${idx + 1}: ${side.from} → ${side.to} = ${side.length.toFixed(1)} мм\n`;
+      });
+
+      resultDiv.textContent = report;
+      resultDiv.style.display = 'block';
+
+    } catch (err) {
+      resultDiv.textContent = 'Ошибка: ' + err.message;
+      resultDiv.classList.add('error');
+      resultDiv.style.display = 'block';
+    }
   }
 
-  // 2) Интерполяция по ближайшим замерам
-  const interp = interpolate(w, h, 4);
-  const geom = arcGeometry(w, h);
-  const geomAdjusted = geom.L - 7; // поправка для полукругов из ваших данных
+  calculateBtn.addEventListener('click', calculate);
 
-  let finalL, sourceText, accuracyText, isWarn = false;
-
-  if (interp && interp.nearestDist < 0.15) {
-    // Близко к известным замерам — доверяем интерполяции
-    finalL = interp.L;
-    sourceText = 'Интерполяция по вашим замерам';
-    accuracyText = `Ориентировочный разброс: ±${Math.max(interp.spread, 3).toFixed(0)} мм`;
-    if (interp.spread > 25) isWarn = true;
-  } else {
-    // Далеко от известных — геометрия с поправкой
-    finalL = geomAdjusted;
-    sourceText = 'Геометрический расчёт (точного замера рядом нет)';
-    accuracyText = 'Возможна погрешность ±30–60 мм. Добавьте фактический замер для уточнения.';
-    isWarn = true;
-  }
-
-  let refsHtml = '';
-  if (interp && interp.refs && interp.refs.length) {
-    refsHtml = '<div class="small" style="margin-top:0.5rem;">Ближайшие замеры: ' +
-      interp.refs.map(m => `(${m.w}×${m.h} → ${m.l})`).join(', ') + '</div>';
-  }
-
-  box.innerHTML = `
-    <div>Ширина W = <b>${w}</b> мм, высота дуги H = <b>${h}</b> мм</div>
-    <div style="margin-top:0.4rem;">Изогнутая часть:</div>
-    <div class="big">${finalL.toFixed(1)} мм</div>
-    <div class="small" style="margin-top:0.4rem;">${sourceText}. ${accuracyText}</div>
-    <div class="small">Геометрическая длина дуги: ${geom.L.toFixed(1)} мм (R=${geom.R.toFixed(1)}, θ=${(geom.theta*180/Math.PI).toFixed(1)}°)</div>
-    ${refsHtml}
-  `;
-  if (isWarn) box.classList.add('warn');
-  box.style.display = 'block';
-}
-
-/* ============================================================
-   ТАБЛИЦА ЗАМЕРОВ
-   ============================================================ */
-function renderTable() {
-  const wrap = document.getElementById('tableWrap');
-  if (!measurements.length) {
-    wrap.innerHTML = '<div class="small">Замеров нет.</div>';
-    return;
-  }
-  let html = '<table><thead><tr><th>#</th><th>W, мм</th><th>H дуги, мм</th><th>L факт, мм</th><th></th></tr></thead><tbody>';
-  measurements.forEach((m, i) => {
-    html += `<tr>
-      <td>${i + 1}</td>
-      <td>${m.w}</td>
-      <td>${m.h}</td>
-      <td><b>${m.l}</b></td>
-      <td><button class="danger" data-del="${i}" style="padding:0.2rem 0.6rem; font-size:0.85rem;">Удалить</button></td>
-    </tr>`;
-  });
-  html += '</tbody></table>';
-  wrap.innerHTML = html;
-
-  wrap.querySelectorAll('button[data-del]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const idx = parseInt(btn.getAttribute('data-del'), 10);
-      measurements.splice(idx, 1);
-      saveMeasurements();
-      renderTable();
-    });
-  });
-}
-
-/* ============================================================
-   ОБРАБОТЧИКИ
-   ============================================================ */
-document.getElementById('calcBtn').addEventListener('click', calculate);
-
-document.getElementById('calcHBtn').addEventListener('click', () => {
-  const total = parseFloat(document.getElementById('totalInput').value);
-  const post = parseFloat(document.getElementById('postInput').value);
-  if (!total || total <= 0 || isNaN(post) || post < 0) {
-    alert('Введите общую высоту и высоту стоек.');
-    return;
-  }
-  const h = total - post;
-  if (h <= 0) {
-    alert('Высота стоек больше общей высоты.');
-    return;
-  }
-  document.getElementById('hInput').value = h.toFixed(1);
-});
-
-document.getElementById('addBtn').addEventListener('click', () => {
-  const w = parseFloat(document.getElementById('addW').value);
-  const h = parseFloat(document.getElementById('addH').value);
-  const l = parseFloat(document.getElementById('addL').value);
-  if (!w || w <= 0 || !h || h <= 0 || !l || l <= 0) {
-    alert('Введите положительные W, H и L.');
-    return;
-  }
-  measurements.push({ w, h, l });
-  saveMeasurements();
-  renderTable();
-  document.getElementById('addW').value = '';
-  document.getElementById('addH').value = '';
-  document.getElementById('addL').value = '';
-});
-
-document.getElementById('resetBtn').addEventListener('click', () => {
-  if (!confirm('Сбросить таблицу к исходным 6 замерам? Добавленные вами замеры будут удалены.')) return;
-  measurements = DEFAULT_MEASUREMENTS.slice();
-  saveMeasurements();
-  renderTable();
-});
-
-/* ============================================================
-   ИНИЦИАЛИЗАЦИЯ
-   ============================================================ */
-renderTable();
-
-// Пример по умолчанию
-document.getElementById('wInput').value = 410;
-document.getElementById('hInput').value = 205;
+  verticesInput.value = `0, 0
+660, 0
+721, 850
+0, 1140`;
 </script>
 </body>
 </html>
