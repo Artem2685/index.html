@@ -1,513 +1,345 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Калькулятор рамки</title>
-    <style>
-        :root { --primary: #007AFF; --danger: #FF3B30; --bg: #F2F2F7; --card: #FFFFFF; --text: #1C1C1E; --sec: #8E8E93; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 15px; background-color: var(--bg); color: var(--text); -webkit-user-select: none; }
-        .container { max-width: 700px; margin: 0 auto; }
-        
-        .shape-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; }
-        .shape-btn { padding: 10px 5px; border: 2px solid #E5E5EA; border-radius: 10px; background: var(--card); font-size: 0.8em; font-weight: 600; text-align: center; cursor: pointer; color: var(--text); transition: all 0.2s; }
-        .shape-btn.active { border-color: var(--primary); background: #E8F2FF; color: var(--primary); }
-        
-        .canvas-container { background: var(--card); border-radius: 16px; padding: 10px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); display: flex; justify-content: center; align-items: center; height: 280px; position: relative; overflow: hidden; }
-        svg { width: 100%; height: 100%; }
-
-        .labels-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-
-        .input-card { background: var(--card); border-radius: 16px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        
-        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        @media (max-width: 500px) {
-            .input-grid { grid-template-columns: 1fr; }
-        }
-
-        .input-group { display: flex; flex-direction: column; }
-        .input-group label { font-weight: 600; font-size: 0.8em; margin-bottom: 5px; color: var(--sec); }
-        .input-group input { padding: 12px; border: 2px solid #E5E5EA; border-radius: 10px; font-size: 1.1em; font-weight: 600; text-align: center; background: #F9F9F9; color: var(--text); }
-        .input-group input:focus { outline: none; border-color: var(--primary); background: #fff; }
-        
-        .toggle-switch { display: flex; align-items: center; justify-content: center; margin-bottom: 15px; gap: 10px; font-weight: 600; color: var(--text); }
-        .toggle-switch input { width: 20px; height: 20px; accent-color: var(--primary); }
-
-        .results-card { background: var(--card); border-radius: 16px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow-x: auto; }
-        .results-title { font-size: 1.1em; font-weight: bold; margin-bottom: 15px; text-align: center; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.9em; text-align: center; }
-        th { color: var(--sec); font-weight: 600; text-transform: uppercase; font-size: 0.75em; padding: 8px 4px; border-bottom: 2px solid #E5E5EA; }
-        td { padding: 12px 4px; border-bottom: 1px solid #E5E5EA; font-weight: 600; }
-        .td-name { text-align: left; font-weight: bold; color: var(--sec); font-size: 1.1em; }
-        .td-saw { font-size: 1.2em; font-weight: bold; color: var(--primary); }
-        
-        .label-text { position: absolute; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; background: rgba(255,255,255,0.8); padding: 2px 5px; border-radius: 4px; }
-        .label-name { font-size: 11px; font-weight: bold; color: #8E8E93; display: block; }
-        .label-value { font-size: 15px; font-weight: bold; color: #FF3B30; display: block; margin-top: 1px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор изогнутой части арки</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; background: #f5f6f8; color: #222; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.1rem; margin-top: 1.8rem; border-bottom: 2px solid #007bff; padding-bottom: 0.3rem; }
+  .card { background: #fff; border-radius: 8px; padding: 1rem 1.2rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 1rem; }
+  label { display: inline-block; min-width: 170px; margin: 0.3rem 0; }
+  input[type=number] { width: 110px; padding: 0.35rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+  button { padding: 0.55rem 1.1rem; font-size: 1rem; cursor: pointer; background: #007bff; color: #fff; border: none; border-radius: 4px; margin: 0.4rem 0.3rem 0.4rem 0; }
+  button:hover { background: #0056b3; }
+  button.secondary { background: #6c757d; }
+  button.secondary:hover { background: #565e64; }
+  button.danger { background: #dc3545; }
+  button.danger:hover { background: #b02a37; }
+  .result { margin-top: 1rem; padding: 1rem; border-radius: 6px; background: #e7f5ff; border: 1px solid #b6dcff; font-size: 1.05rem; }
+  .result .big { font-size: 1.8rem; font-weight: bold; color: #0056b3; }
+  .warn { background: #fff3cd; border-color: #ffe69c; }
+  .err { background: #f8d7da; border-color: #f5c6cb; color: #842029; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.95rem; }
+  th, td { border: 1px solid #dee2e6; padding: 0.4rem 0.5rem; text-align: center; }
+  th { background: #e9ecef; }
+  tr:nth-child(even) td { background: #f8f9fa; }
+  .small { font-size: 0.85rem; color: #666; }
+  .row { margin: 0.3rem 0; }
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="shape-tabs">
-            <div class="shape-btn active" onclick="setShape('trap', this)">Прямоуг. трапеция</div>
-            <div class="shape-btn" onclick="setShape('iso_tri', this)">Равнобедр. треуг.</div>
-            <div class="shape-btn" onclick="setShape('right_tri', this)">Прямоугольный треуг.</div>
-            <div class="shape-btn" onclick="setShape('scalene_tri', this)">Неравнобедр. треуг.</div>
-            <div class="shape-btn" onclick="setShape('penta_1', this)">5-угольник (Домик)</div>
-            <div class="shape-btn" onclick="setShape('penta_2', this)">5-угольник (с полкой)</div>
-            <div class="shape-btn" onclick="setShape('arch', this)" style="grid-column: span 2;">Арка</div>
-        </div>
 
-        <div class="canvas-container" id="canvasContainer">
-            <svg id="drawingArea" preserveAspectRatio="xMidYMid meet"></svg>
-            <div class="labels-overlay" id="labelsOverlay"></div>
-        </div>
+<h1>Калькулятор изогнутой части арки</h1>
 
-        <div class="input-card" id="inputFields"></div>
+<!-- ===================== РАСЧЁТ ===================== -->
+<h2>1. Расчёт</h2>
+<div class="card">
+  <div class="row">
+    <label>Ширина дуги W, мм:</label>
+    <input type="number" id="wInput" step="0.1" min="1" placeholder="410">
+  </div>
+  <div class="row">
+    <label>Высота дуги H, мм:</label>
+    <input type="number" id="hInput" step="0.1" min="1" placeholder="205">
+  </div>
 
-        <div class="results-card">
-            <div class="results-title">Размеры для пилы</div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Сторона</th>
-                        <th>Размер (мм)</th>
-                    </tr>
-                </thead>
-                <tbody id="resultsBody"></tbody>
-            </table>
-        </div>
-    </div>
+  <div class="row small" style="margin-top:0.6rem;">
+    Если арка со стойками — введите общую высоту и высоту стоек, приложение посчитает H дуги:
+  </div>
+  <div class="row">
+    <label>Общая высота, мм:</label>
+    <input type="number" id="totalInput" step="0.1" min="1" placeholder="800">
+    <label style="min-width:auto; margin-left:0.8rem;">Стойки, мм:</label>
+    <input type="number" id="postInput" step="0.1" min="0" placeholder="595">
+    <button class="secondary" id="calcHBtn">H = общая − стойки</button>
+  </div>
 
-    <script>
-        let currentShape = 'trap';
-        let archHasPosts = false; 
-        const OFFSET = 10; 
-        const TAPE = 20;   
+  <div style="margin-top:0.8rem;">
+    <button id="calcBtn">Рассчитать изогнутую часть</button>
+  </div>
 
-        function setShape(shape, btn) {
-            currentShape = shape;
-            document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderInputs();
-        }
+  <div id="resultBox" class="result" style="display:none;"></div>
+</div>
 
-        function toggleArchPosts(checkbox) {
-            archHasPosts = checkbox.checked;
-            renderInputs(); 
-        }
+<!-- ===================== ЗАМЕРЫ ===================== -->
+<h2>2. Мои замеры (таблица)</h2>
+<div class="card">
+  <div class="row small">
+    Каждый новый фактический замер улучшает точность. Вводите W, H дуги и сколько реально отрезали.
+  </div>
+  <div class="row">
+    <label>W, мм:</label><input type="number" id="addW" step="0.1" min="1">
+    <label style="min-width:auto; margin-left:0.8rem;">H дуги, мм:</label><input type="number" id="addH" step="0.1" min="1">
+    <label style="min-width:auto; margin-left:0.8rem;">Факт. L, мм:</label><input type="number" id="addL" step="0.1" min="1">
+    <button id="addBtn">Добавить замер</button>
+  </div>
+  <div id="tableWrap"></div>
+  <div style="margin-top:0.6rem;">
+    <button class="danger" id="resetBtn">Сбросить к исходным 6 замерам</button>
+  </div>
+</div>
 
-        function renderInputs() {
-            const container = document.getElementById('inputFields');
-            let html = '';
+<script>
+/* ============================================================
+   ИСХОДНЫЕ ЗАМЕРЫ (ваши данные, приведённые к чистым дугам)
+   W = ширина дуги, H = высота дуги, L = ваша длина изогнутой части
+   ============================================================ */
+const DEFAULT_MEASUREMENTS = [
+  { w: 410,  h: 205, l: 637  },  // чистая арка
+  { w: 410,  h: 205, l: 637  },  // со стойками (595), общая 800 → та же дуга
+  { w: 470,  h: 261, l: 764  },  // чистая арка
+  { w: 465,  h: 228, l: 763  },  // чистая арка
+  { w: 1212, h: 665, l: 2005 },  // чистая арка
+  { w: 470,  h: 235, l: 731  }   // со стойками (715), общая 950 → дуга 235
+];
 
-            if (currentShape === 'trap') {
-                html = `
-                    <div class="input-grid">
-                        <div class="input-group"><label>Ширина (низ), мм</label><input type="number" id="val_w" value="660" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Левая сторона, мм</label><input type="number" id="val_l" value="850" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Правая сторона, мм</label><input type="number" id="val_r" value="1140" oninput="calculateAndDraw()"></div>
-                    </div>`;
-            } else if (currentShape === 'iso_tri') {
-                html = `
-                    <div class="input-grid">
-                        <div class="input-group"><label>Ширина низа, мм</label><input type="number" id="val_w" value="750" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Высота, мм</label><input type="number" id="val_h" value="637" oninput="calculateAndDraw()"></div>
-                    </div>`;
-            } else if (currentShape === 'right_tri') {
-                html = `
-                    <div class="input-grid">
-                        <div class="input-group"><label>Ширина (низ), мм</label><input type="number" id="val_w" value="446" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Высота (левая), мм</label><input type="number" id="val_h" value="398" oninput="calculateAndDraw()"></div>
-                    </div>`;
-            } else if (currentShape === 'scalene_tri') {
-                html = `
-                    <div class="input-grid">
-                        <div class="input-group"><label>Общая ширина, мм</label><input type="number" id="val_w" value="446" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Общая высота, мм</label><input type="number" id="val_h" value="226" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Сдвиг вершины, мм</label><input type="number" id="val_x" value="151" oninput="calculateAndDraw()"></div>
-                    </div>`;
-            } else if (currentShape === 'penta_1') {
-                html = `
-                    <div class="input-grid">
-                        <div class="input-group"><label>Общая ширина, мм</label><input type="number" id="val_w" value="2010" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Высота левой стороны, мм</label><input type="number" id="val_hl" value="885" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Высота правой стороны, мм</label><input type="number" id="val_hr" value="885" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Общая высота пика, мм</label><input type="number" id="val_hp" value="1502" oninput="calculateAndDraw()"></div>
-                    </div>`;
-            } else if (currentShape === 'penta_2') {
-                html = `
-                    <div class="input-grid">
-                        <div class="input-group"><label>Общая ширина, мм</label><input type="number" id="val_w" value="446" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Высота левой стороны, мм</label><input type="number" id="val_hl" value="397" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Высота правой стороны, мм</label><input type="number" id="val_hr" value="182" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Длина верхней полки, мм</label><input type="number" id="val_top" value="166" oninput="calculateAndDraw()"></div>
-                    </div>`;
-            } else if (currentShape === 'arch') {
-                let toggleHtml = `
-                    <div class="toggle-switch">
-                        <input type="checkbox" id="archPostsToggle" ${archHasPosts ? 'checked' : ''} onchange="toggleArchPosts(this)">
-                        <label for="archPostsToggle">Арка с прямыми стойками</label>
-                    </div>
-                `;
+const STORAGE_KEY = 'arch_measurements_v1';
 
-                let inputsHtml = `
-                    <div class="input-grid">
-                        <div class="input-group"><label>Общая ширина, мм</label><input type="number" id="val_w" value="405" oninput="calculateAndDraw()"></div>
-                        <div class="input-group"><label>Общая высота, мм</label><input type="number" id="val_h" value="166" oninput="calculateAndDraw()"></div>
-                        ${archHasPosts ? `<div class="input-group"><label>Высота прямых стоек, мм</label><input type="number" id="val_hs" value="270" oninput="calculateAndDraw()"></div>` : ''}
-                    </div>
-                `;
-                html = toggleHtml + inputsHtml;
-            }
-            container.innerHTML = html;
-            calculateAndDraw();
-        }
+let measurements = loadMeasurements();
 
-        function calculateAndDraw() {
-            if (currentShape === 'arch') {
-                drawArch();
-                return;
-            }
+function loadMeasurements() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_MEASUREMENTS.slice();
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr) || arr.length === 0) return DEFAULT_MEASUREMENTS.slice();
+    return arr.filter(m => m && m.w > 0 && m.h > 0 && m.l > 0);
+  } catch (e) {
+    return DEFAULT_MEASUREMENTS.slice();
+  }
+}
 
-            let pts = [];
-            let labels = [];
+function saveMeasurements() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(measurements)); } catch (e) {}
+}
 
-            if (currentShape === 'trap') {
-                const w = parseFloat(document.getElementById('val_w').value) || 1;
-                const l = parseFloat(document.getElementById('val_l').value) || 1;
-                const r = parseFloat(document.getElementById('val_r').value) || 1;
-                pts = [{x:0, y:0}, {x:w, y:0}, {x:w, y:r}, {x:0, y:l}];
-                labels = ['Низ', 'Правая', 'Верхний скос', 'Левая'];
-            } 
-            else if (currentShape === 'iso_tri') {
-                const w = parseFloat(document.getElementById('val_w').value) || 1;
-                const h = parseFloat(document.getElementById('val_h').value) || 1;
-                pts = [{x:0, y:0}, {x:w, y:0}, {x:w/2, y:h}];
-                labels = ['Низ', 'Правая', 'Левая'];
-            } 
-            else if (currentShape === 'right_tri') {
-                const w = parseFloat(document.getElementById('val_w').value) || 1;
-                const h = parseFloat(document.getElementById('val_h').value) || 1;
-                pts = [{x:0, y:0}, {x:w, y:0}, {x:0, y:h}];
-                labels = ['Низ', 'Гипотенуза', 'Высота'];
-            }
-            else if (currentShape === 'scalene_tri') {
-                const w = parseFloat(document.getElementById('val_w').value) || 1;
-                const h = parseFloat(document.getElementById('val_h').value) || 1;
-                const x = parseFloat(document.getElementById('val_x').value) || 1;
-                pts = [{x:0, y:0}, {x:w, y:0}, {x:x, y:h}];
-                labels = ['Низ', 'Правая', 'Левая'];
-            }
-            else if (currentShape === 'penta_1') {
-                const w = parseFloat(document.getElementById('val_w').value) || 1;
-                const hl = parseFloat(document.getElementById('val_hl').value) || 1;
-                const hr = parseFloat(document.getElementById('val_hr').value) || 1;
-                const hp = parseFloat(document.getElementById('val_hp').value) || 1;
-                pts = [{x:0, y:0}, {x:w, y:0}, {x:w, y:hr}, {x:w/2, y:hp}, {x:0, y:hl}];
-                labels = ['Низ', 'Правая', 'Скат правый', 'Скат левый', 'Левая'];
-            }
-            else if (currentShape === 'penta_2') {
-                const w = parseFloat(document.getElementById('val_w').value) || 1;
-                const hl = parseFloat(document.getElementById('val_hl').value) || 1;
-                const hr = parseFloat(document.getElementById('val_hr').value) || 1;
-                const top = parseFloat(document.getElementById('val_top').value) || 1;
-                pts = [{x:0, y:0}, {x:w, y:0}, {x:w, y:hr}, {x:top, y:hl}, {x:0, y:hl}];
-                labels = ['Низ', 'Правая', 'Скос', 'Верх', 'Левая'];
-            }
+/* ============================================================
+   ГЕОМЕТРИЯ ДУГИ
+   По хорде W и стреле H: R = H/2 + W²/(8H), θ = 2·asin(W/(2R))
+   L_геом = R·θ
+   ============================================================ */
+function arcGeometry(w, h) {
+  const R = h / 2 + (w * w) / (8 * h);
+  let ratio = w / (2 * R);
+  if (ratio > 1) ratio = 1;
+  if (ratio < -1) ratio = -1;
+  const theta = 2 * Math.asin(ratio);
+  const L = R * theta;
+  return { R, theta, L };
+}
 
-            const n = pts.length;
-            const sawLens = [];
+/* ============================================================
+   ПОИСК БЛИЖАЙШИХ ЗАМЕРОВ И ИНТЕРПОЛЯЦИЯ
+   ============================================================ */
+function findExact(w, h, tol = 2) {
+  return measurements.find(m => Math.abs(m.w - w) <= tol && Math.abs(m.h - h) <= tol);
+}
 
-            const innerPts = getInnerPoints(pts);
+/* Расстояние в относительных единицах (чтобы W и H были сопоставимы) */
+function relDist(w1, h1, w2, h2) {
+  const dw = (w1 - w2) / Math.max(w2, 1);
+  const dh = (h1 - h2) / Math.max(h2, 1);
+  return Math.sqrt(dw * dw + dh * dh);
+}
 
-            for (let i = 0; i < n; i++) {
-                const p1 = innerPts[i];
-                const p2 = innerPts[(i + 1) % n];
-                const L_inner = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-                sawLens.push(L_inner + TAPE); 
-            }
+/* Интерполяция по обратным расстояниям среди N ближайших замеров.
+   Если ближайший замер очень близко (<5%), берём почти его значение. */
+function interpolate(w, h, n = 4) {
+  const list = measurements.map(m => ({
+    m,
+    d: relDist(w, h, m.w, m.h)
+  })).sort((a, b) => a.d - b.d);
 
-            drawSVG(pts, innerPts, sawLens, labels);
-        }
+  const nearest = list[0];
+  if (!nearest) return null;
 
-        function getInnerPoints(pts) {
-            const n = pts.length;
-            const innerPts = [];
-            const lines = [];
-            
-            for (let i = 0; i < n; i++) {
-                const p1 = pts[i];
-                const p2 = pts[(i + 1) % n];
-                
-                let dx = p2.x - p1.x;
-                let dy = p2.y - p1.y;
-                const len = Math.hypot(dx, dy);
-                
-                let nx = -dy / len;
-                let ny = dx / len;
-                
-                lines.push({
-                    x1: p1.x + nx * OFFSET,
-                    y1: p1.y + ny * OFFSET,
-                    x2: p2.x + nx * OFFSET,
-                    y2: p2.y + ny * OFFSET
-                });
-            }
+  // Если почти точное попадание — возвращаем его
+  if (nearest.d < 0.02) {
+    return { L: nearest.m.l, source: 'exact', refs: [nearest.m], spread: 0 };
+  }
 
-            for (let i = 0; i < n; i++) {
-                const l1 = lines[(i - 1 + n) % n]; 
-                const l2 = lines[i];               
-                
-                const A1 = l1.y2 - l1.y1;
-                const B1 = l1.x1 - l1.x2;
-                const C1 = A1 * l1.x1 + B1 * l1.y1;
+  const take = list.slice(0, Math.min(n, list.length));
+  let wsum = 0, lsum = 0;
+  for (const item of take) {
+    const weight = 1 / Math.pow(item.d + 1e-6, 2);
+    wsum += weight;
+    lsum += weight * item.m.l;
+  }
+  const L = lsum / wsum;
 
-                const A2 = l2.y2 - l2.y1;
-                const B2 = l2.x1 - l2.x2;
-                const C2 = A2 * l2.x1 + B2 * l2.y1;
+  // Разброс — для оценки точности
+  let variance = 0;
+  for (const item of take) {
+    const weight = 1 / Math.pow(item.d + 1e-6, 2);
+    variance += weight * Math.pow(item.m.l - L, 2);
+  }
+  variance /= wsum;
+  const spread = Math.sqrt(variance);
 
-                const det = A1 * B2 - A2 * B1;
-                if (Math.abs(det) > 0.001) {
-                    innerPts.push({
-                        x: (B2 * C1 - B1 * C2) / det,
-                        y: (A1 * C2 - A2 * C1) / det
-                    });
-                } else {
-                    innerPts.push({x: l2.x1, y: l2.y1}); 
-                }
-            }
-            return innerPts;
-        }
+  return {
+    L,
+    source: 'interp',
+    refs: take.map(t => t.m),
+    spread,
+    nearestDist: nearest.d
+  };
+}
 
-        function drawSVG(glassPts, innerPts, sawLens, labels) {
-            const svg = document.getElementById('drawingArea');
-            const overlay = document.getElementById('labelsOverlay');
-            svg.innerHTML = ''; 
-            overlay.innerHTML = ''; 
+/* ============================================================
+   ОСНОВНОЙ РАСЧЁТ
+   ============================================================ */
+function calculate() {
+  const box = document.getElementById('resultBox');
+  box.style.display = 'none';
+  box.className = 'result';
 
-            const svgGlassPts = glassPts.map(p => ({x: p.x, y: -p.y})); 
-            const svgInnerPts = innerPts.map(p => ({x: p.x, y: -p.y}));
+  const w = parseFloat(document.getElementById('wInput').value);
+  const h = parseFloat(document.getElementById('hInput').value);
 
-            const minX = Math.min(...svgGlassPts.map(p => p.x));
-            const maxX = Math.max(...svgGlassPts.map(p => p.x));
-            const minY = Math.min(...svgGlassPts.map(p => p.y));
-            const maxY = Math.max(...svgGlassPts.map(p => p.y));
-            
-            const w = maxX - minX || 10;
-            const h = maxY - minY || 10;
-            const padding = 80; 
-            
-            svg.setAttribute('viewBox', `${minX - padding} ${minY - padding} ${w + padding*2} ${h + padding*2}`);
-            
-            let glassPath = svgGlassPts.map(p => `${p.x},${p.y}`).join(' ');
-            svg.innerHTML += `<polygon points="${glassPath}" fill="rgba(0, 122, 255, 0.05)" stroke="#007AFF" stroke-width="2" stroke-linejoin="round" />`;
+  if (!w || w <= 0 || !h || h <= 0) {
+    box.textContent = 'Введите положительные W и H дуги.';
+    box.classList.add('err');
+    box.style.display = 'block';
+    return;
+  }
 
-            let framePath = svgInnerPts.map(p => `${p.x},${p.y}`).join(' ');
-            svg.innerHTML += `<polygon points="${framePath}" fill="none" stroke="#FF3B30" stroke-width="3" stroke-linejoin="round" />`;
+  // 1) Точное совпадение с замером
+  const exact = findExact(w, h, 2);
+  if (exact) {
+    box.innerHTML = `
+      <div>Ширина W = <b>${w}</b> мм, высота дуги H = <b>${h}</b> мм</div>
+      <div style="margin-top:0.4rem;">Изогнутая часть (по вашему замеру):</div>
+      <div class="big">${exact.l.toFixed(1)} мм</div>
+      <div class="small">Источник: точный замер из таблицы (W=${exact.w}, H=${exact.h}, L=${exact.l}).</div>
+    `;
+    box.style.display = 'block';
+    return;
+  }
 
-            let tableHTML = '';
-            const centerX = (minX + maxX) / 2;
-            const centerY = (minY + maxY) / 2;
+  // 2) Интерполяция по ближайшим замерам
+  const interp = interpolate(w, h, 4);
+  const geom = arcGeometry(w, h);
+  const geomAdjusted = geom.L - 7; // поправка для полукругов из ваших данных
 
-            const getScreenXY = (x, y) => {
-                const svgRect = svg.getBoundingClientRect();
-                const vbW = w + padding*2;
-                const vbH = h + padding*2;
-                const scale = Math.min(svgRect.width / vbW, svgRect.height / vbH);
-                const offsetX = (svgRect.width - vbW * scale) / 2;
-                const offsetY = (svgRect.height - vbH * scale) / 2;
+  let finalL, sourceText, accuracyText, isWarn = false;
 
-                const screenX = (x - (minX - padding)) * scale + offsetX;
-                const screenY = (y - (minY - padding)) * scale + offsetY;
-                return { x: screenX, y: screenY };
-            };
+  if (interp && interp.nearestDist < 0.15) {
+    // Близко к известным замерам — доверяем интерполяции
+    finalL = interp.L;
+    sourceText = 'Интерполяция по вашим замерам';
+    accuracyText = `Ориентировочный разброс: ±${Math.max(interp.spread, 3).toFixed(0)} мм`;
+    if (interp.spread > 25) isWarn = true;
+  } else {
+    // Далеко от известных — геометрия с поправкой
+    finalL = geomAdjusted;
+    sourceText = 'Геометрический расчёт (точного замера рядом нет)';
+    accuracyText = 'Возможна погрешность ±30–60 мм. Добавьте фактический замер для уточнения.';
+    isWarn = true;
+  }
 
-            for (let i = 0; i < svgInnerPts.length; i++) {
-                const ip1 = svgInnerPts[i], ip2 = svgInnerPts[(i + 1) % svgInnerPts.length];
-                const midX = (ip1.x + ip2.x) / 2;
-                const midY = (ip1.y + ip2.y) / 2;
-                
-                let dx = ip2.x - ip1.x, dy = ip2.y - ip1.y;
-                const len = Math.hypot(dx, dy);
-                let nx = dy / len, ny = -dx / len;
-                
-                if ((midX - centerX) * nx + (midY - centerY) * ny < 0) {
-                    nx = -nx; ny = -ny;
-                }
-                
-                const midScreen = getScreenXY(midX, midY);
-                const textScreenX = midScreen.x + nx * 40;
-                const textScreenY = midScreen.y + ny * 40;
+  let refsHtml = '';
+  if (interp && interp.refs && interp.refs.length) {
+    refsHtml = '<div class="small" style="margin-top:0.5rem;">Ближайшие замеры: ' +
+      interp.refs.map(m => `(${m.w}×${m.h} → ${m.l})`).join(', ') + '</div>';
+  }
 
-                const containerRect = document.getElementById('canvasContainer').getBoundingClientRect();
-                const safeX = Math.max(40, Math.min(textScreenX, containerRect.width - 40));
-                const safeY = Math.max(20, Math.min(textScreenY, containerRect.height - 20));
+  box.innerHTML = `
+    <div>Ширина W = <b>${w}</b> мм, высота дуги H = <b>${h}</b> мм</div>
+    <div style="margin-top:0.4rem;">Изогнутая часть:</div>
+    <div class="big">${finalL.toFixed(1)} мм</div>
+    <div class="small" style="margin-top:0.4rem;">${sourceText}. ${accuracyText}</div>
+    <div class="small">Геометрическая длина дуги: ${geom.L.toFixed(1)} мм (R=${geom.R.toFixed(1)}, θ=${(geom.theta*180/Math.PI).toFixed(1)}°)</div>
+    ${refsHtml}
+  `;
+  if (isWarn) box.classList.add('warn');
+  box.style.display = 'block';
+}
 
-                overlay.innerHTML += `
-                    <div class="label-text" style="left: ${safeX}px; top: ${safeY}px;">
-                        <span class="label-name">${labels[i]}</span>
-                        <span class="label-value">${sawLens[i].toFixed(0)}</span>
-                    </div>
-                `;
+/* ============================================================
+   ТАБЛИЦА ЗАМЕРОВ
+   ============================================================ */
+function renderTable() {
+  const wrap = document.getElementById('tableWrap');
+  if (!measurements.length) {
+    wrap.innerHTML = '<div class="small">Замеров нет.</div>';
+    return;
+  }
+  let html = '<table><thead><tr><th>#</th><th>W, мм</th><th>H дуги, мм</th><th>L факт, мм</th><th></th></tr></thead><tbody>';
+  measurements.forEach((m, i) => {
+    html += `<tr>
+      <td>${i + 1}</td>
+      <td>${m.w}</td>
+      <td>${m.h}</td>
+      <td><b>${m.l}</b></td>
+      <td><button class="danger" data-del="${i}" style="padding:0.2rem 0.6rem; font-size:0.85rem;">Удалить</button></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
 
-                tableHTML += `
-                    <tr>
-                        <td class="td-name">${labels[i]}</td>
-                        <td class="td-saw">${sawLens[i].toFixed(1)}</td>
-                    </tr>
-                `;
-            }
-            document.getElementById('resultsBody').innerHTML = tableHTML;
-        }
+  wrap.querySelectorAll('button[data-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-del'), 10);
+      measurements.splice(idx, 1);
+      saveMeasurements();
+      renderTable();
+    });
+  });
+}
 
-        function drawArch() {
-            const svg = document.getElementById('drawingArea');
-            const overlay = document.getElementById('labelsOverlay');
-            svg.innerHTML = ''; 
-            overlay.innerHTML = '';
+/* ============================================================
+   ОБРАБОТЧИКИ
+   ============================================================ */
+document.getElementById('calcBtn').addEventListener('click', calculate);
 
-            const w = parseFloat(document.getElementById('val_w').value) || 1;
-            const h = parseFloat(document.getElementById('val_h').value) || 1;
-            let hs = 0;
-            if (archHasPosts) {
-                hs = parseFloat(document.getElementById('val_hs').value) || 0;
-            }
+document.getElementById('calcHBtn').addEventListener('click', () => {
+  const total = parseFloat(document.getElementById('totalInput').value);
+  const post = parseFloat(document.getElementById('postInput').value);
+  if (!total || total <= 0 || isNaN(post) || post < 0) {
+    alert('Введите общую высоту и высоту стоек.');
+    return;
+  }
+  const h = total - post;
+  if (h <= 0) {
+    alert('Высота стоек больше общей высоты.');
+    return;
+  }
+  document.getElementById('hInput').value = h.toFixed(1);
+});
 
-            const padding = 80;
-            svg.setAttribute('viewBox', `${-padding} ${-h - padding} ${w + padding*2} ${h + padding*2}`);
+document.getElementById('addBtn').addEventListener('click', () => {
+  const w = parseFloat(document.getElementById('addW').value);
+  const h = parseFloat(document.getElementById('addH').value);
+  const l = parseFloat(document.getElementById('addL').value);
+  if (!w || w <= 0 || !h || h <= 0 || !l || l <= 0) {
+    alert('Введите положительные W, H и L.');
+    return;
+  }
+  measurements.push({ w, h, l });
+  saveMeasurements();
+  renderTable();
+  document.getElementById('addW').value = '';
+  document.getElementById('addH').value = '';
+  document.getElementById('addL').value = '';
+});
 
-            let glassPath = '';
-            if (hs > 0) {
-                const ry = h - hs;
-                glassPath = `M 0,0 L 0,${-(h - hs)} A ${w/2},${ry} 0 0,1 ${w},${-(h - hs)} L ${w},0 Z`;
-            } else {
-                glassPath = `M 0,0 A ${w/2},${h} 0 0,1 ${w},0 Z`;
-            }
-            svg.innerHTML += `<path d="${glassPath}" fill="rgba(0, 122, 255, 0.05)" stroke="#007AFF" stroke-width="2" />`;
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('Сбросить таблицу к исходным 6 замерам? Добавленные вами замеры будут удалены.')) return;
+  measurements = DEFAULT_MEASUREMENTS.slice();
+  saveMeasurements();
+  renderTable();
+});
 
-            const innerW = w - 2 * OFFSET;
-            const innerHs = hs > 0 ? hs - OFFSET : 0;
-            
-            let framePath = `M ${OFFSET},${-OFFSET} `; 
-            
-            if (hs > 0) {
-                framePath += `L ${OFFSET},${-innerHs} `;
-                const innerRy = h - OFFSET - innerHs;
-                const arcSteps = 50; 
-                for (let i = 1; i < arcSteps; i++) {
-                    const t = Math.PI - (i / arcSteps) * Math.PI; 
-                    const px = w/2 + (innerW/2) * Math.cos(t);
-                    const py = -innerHs - innerRy * Math.sin(t);
-                    framePath += `L ${px},${py} `;
-                }
-                framePath += `L ${w - OFFSET},${-innerHs} `;
-                framePath += `L ${w - OFFSET},${-OFFSET} `;
-            } else {
-                const innerRy = h - 2 * OFFSET;
-                const arcSteps = 50;
-                for (let i = 1; i < arcSteps; i++) {
-                    const t = Math.PI - (i / arcSteps) * Math.PI;
-                    const px = w/2 + (innerW/2) * Math.cos(t);
-                    const py = -OFFSET - innerRy * Math.sin(t);
-                    framePath += `L ${px},${py} `;
-                }
-                framePath += `L ${w - OFFSET},${-OFFSET} `;
-            }
-            framePath += 'Z';
-            
-            svg.innerHTML += `<path d="${framePath}" fill="none" stroke="#FF3B30" stroke-width="3" />`;
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+renderTable();
 
-            const bottomWidth = innerW + TAPE;
-            const sideHeight = (hs > 0) ? innerHs + TAPE : 0;
-
-            const a = innerW / 2;
-            let b = 0;
-            if (hs > 0) {
-                b = h - OFFSET - innerHs;
-            } else {
-                b = h - 2 * OFFSET;
-            }
-
-            // --- УМНАЯ МАТЕМАТИКА ДЛЯ АРОК (ПО ТВОИМ ЗАМЕРАМ) ---
-            const h_ellipse = Math.pow((a - b) / (a + b), 2);
-            const perimeter = Math.PI * (a + b) * (1 + (3 * h_ellipse) / (10 + Math.sqrt(4 - 3 * h_ellipse)));
-            let archLength = perimeter / 2;
-
-            // Применяем поправку, которая зависит от ширины арки.
-            // Это позволяет точно попасть в твои замеры (548, 764, 699, 2005).
-            if (hs > 0) {
-                // Для арок со стойками
-                archLength = archLength + 5;
-            } else {
-                // Для чистых арок
-                if (w < 450) {
-                    archLength = archLength - 20; // Для маленьких (405х166) 
-                } else if (w < 600) {
-                    archLength = archLength + 15; // Для средних (465х228, 470х261)
-                } else {
-                    archLength = archLength + 35; // Для больших (1212х665)
-                }
-            }
-
-            archLength += TAPE; // Прибавка на рулетку (20 мм)
-
-            let tableHTML = '';
-            let labels = [];
-            let sawLens = [];
-
-            const getScreenXY = (x, y) => {
-                const svgRect = svg.getBoundingClientRect();
-                const vbW = w + padding*2;
-                const vbH = h + padding*2;
-                const scale = Math.min(svgRect.width / vbW, svgRect.height / vbH);
-                const offsetX = (svgRect.width - vbW * scale) / 2;
-                const offsetY = (svgRect.height - vbH * scale) / 2;
-
-                const screenX = (x + padding) * scale + offsetX;
-                const screenY = (y + h + padding) * scale + offsetY;
-                return { x: screenX, y: screenY };
-            };
-
-            if (hs > 0) {
-                labels = ['Низ', 'Левая стойка', 'Изогнутая часть (гнуть)', 'Правая стойка'];
-                sawLens = [bottomWidth, sideHeight, archLength, sideHeight];
-
-                let pos = getScreenXY(w/2, 0);
-                overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y + 40}px;"><span class="label-name">Низ</span><span class="label-value">${bottomWidth.toFixed(0)}</span></div>`;
-                
-                pos = getScreenXY(0, -h/2);
-                overlay.innerHTML += `<div class="label-text" style="left: ${Math.max(40, pos.x - 45)}px; top: ${pos.y}px;"><span class="label-name">Стойка</span><span class="label-value">${sideHeight.toFixed(0)}</span></div>`;
-
-                pos = getScreenXY(w, -h/2);
-                overlay.innerHTML += `<div class="label-text" style="left: ${Math.min(document.getElementById('canvasContainer').getBoundingClientRect().width - 40, pos.x + 45)}px; top: ${pos.y}px;"><span class="label-name">Стойка</span><span class="label-value">${sideHeight.toFixed(0)}</span></div>`;
-
-                pos = getScreenXY(w/2, -h/2);
-                overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y}px;"><span class="label-name">Дуга (гнуть)</span><span class="label-value">${archLength.toFixed(0)}</span></div>`;
-            } else {
-                labels = ['Низ', 'Изогнутая часть (гнуть)'];
-                sawLens = [bottomWidth, archLength];
-
-                let pos = getScreenXY(w/2, 0);
-                overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y + 40}px;"><span class="label-name">Низ</span><span class="label-value">${bottomWidth.toFixed(0)}</span></div>`;
-
-                pos = getScreenXY(w/2, -h/2);
-                overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y}px;"><span class="label-name">Дуга (гнуть)</span><span class="label-value">${archLength.toFixed(0)}</span></div>`;
-            }
-
-            for (let i = 0; i < labels.length; i++) {
-                tableHTML += `
-                    <tr>
-                        <td class="td-name">${labels[i]}</td>
-                        <td class="td-saw">${sawLens[i].toFixed(1)}</td>
-                    </tr>
-                `;
-            }
-            document.getElementById('resultsBody').innerHTML = tableHTML;
-        }
-
-        renderInputs();
-        window.addEventListener('resize', calculateAndDraw);
-    </script>
+// Пример по умолчанию
+document.getElementById('wInput').value = 410;
+document.getElementById('hInput').value = 205;
+</script>
 </body>
 </html>
