@@ -536,4 +536,23 @@
                 let pos = getScreenXY(w/2, 0);
                 overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y + 40}px;"><span class="label-name">Низ</span><span class="label-value">${bottomWidth.toFixed(0)}</span></div>`;
 
-                pos = get
+                pos = getScreenXY(w/2, -h/2);
+                overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y}px;"><span class="label-name">Дуга (гнуть)</span><span class="label-value">${archLength.toFixed(0)}</span></div>`;
+            }
+
+            for (let i = 0; i < labels.length; i++) {
+                tableHTML += `
+                    <tr>
+                        <td class="td-name">${labels[i]}</td>
+                        <td class="td-saw">${sawLens[i].toFixed(1)}</td>
+                    </tr>
+                `;
+            }
+            document.getElementById('resultsBody').innerHTML = tableHTML;
+        }
+
+        renderInputs();
+        window.addEventListener('resize', calculateAndDraw);
+    </script>
+</body>
+</html>
