@@ -55,6 +55,7 @@
             <div class="shape-btn" onclick="setShape('scalene_tri', this)">Неравнобедр. треуг.</div>
             <div class="shape-btn" onclick="setShape('penta_1', this)">5-угольник (Домик)</div>
             <div class="shape-btn" onclick="setShape('penta_2', this)">5-угольник (с полкой)</div>
+            <div class="shape-btn" onclick="setShape('trap_5', this)">Трапеция 5-уг.</div>
             <div class="shape-btn" onclick="setShape('arch', this)" style="grid-column: span 2;">Арка</div>
         </div>
 
@@ -143,6 +144,15 @@
                         <div class="input-group"><label>Высота правой стороны, мм</label><input type="number" id="val_hr" value="182" oninput="calculateAndDraw()"></div>
                         <div class="input-group"><label>Длина верхней полки, мм</label><input type="number" id="val_top" value="166" oninput="calculateAndDraw()"></div>
                     </div>`;
+            } else if (currentShape === 'trap_5') {
+                html = `
+                    <div class="input-grid">
+                        <div class="input-group"><label>Общая ширина (низ), мм</label><input type="number" id="val_w" value="1464" oninput="calculateAndDraw()"></div>
+                        <div class="input-group"><label>Общая высота, мм</label><input type="number" id="val_h" value="1256" oninput="calculateAndDraw()"></div>
+                        <div class="input-group"><label>Высота левой стороны, мм</label><input type="number" id="val_hl" value="769" oninput="calculateAndDraw()"></div>
+                        <div class="input-group"><label>Высота правой стороны, мм</label><input type="number" id="val_hr" value="80" oninput="calculateAndDraw()"></div>
+                        <div class="input-group"><label>Сдвиг вершины от левого края, мм</label><input type="number" id="val_x" value="699" oninput="calculateAndDraw()"></div>
+                    </div>`;
             } else if (currentShape === 'arch') {
                 let toggleHtml = `
                     <div class="toggle-switch">
@@ -214,6 +224,20 @@
                 const top = parseFloat(document.getElementById('val_top').value) || 1;
                 pts = [{x:0, y:0}, {x:w, y:0}, {x:w, y:hr}, {x:top, y:hl}, {x:0, y:hl}];
                 labels = ['Низ', 'Правая', 'Скос', 'Верх', 'Левая'];
+            }
+            else if (currentShape === 'trap_5') {
+                const w = parseFloat(document.getElementById('val_w').value) || 1;
+                const h = parseFloat(document.getElementById('val_h').value) || 1;
+                const hl = parseFloat(document.getElementById('val_hl').value) || 1;
+                const hr = parseFloat(document.getElementById('val_hr').value) || 1;
+                const x = parseFloat(document.getElementById('val_x').value) || 1;
+                
+                // Координаты: левый низ (0,0), правый низ (w,0).
+                // Левая сторона идет вверх до (0, hl).
+                // Правая сторона идет вверх до (w, hr).
+                // Вершина находится на (x, h).
+                pts = [{x:0, y:0}, {x:w, y:0}, {x:w, y:hr}, {x:x, y:h}, {x:0, y:hl}];
+                labels = ['Низ', 'Правая', 'Скат правый', 'Скат левый', 'Левая'];
             }
 
             const n = pts.length;
@@ -512,23 +536,4 @@
                 let pos = getScreenXY(w/2, 0);
                 overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y + 40}px;"><span class="label-name">Низ</span><span class="label-value">${bottomWidth.toFixed(0)}</span></div>`;
 
-                pos = getScreenXY(w/2, -h/2);
-                overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y}px;"><span class="label-name">Дуга (гнуть)</span><span class="label-value">${archLength.toFixed(0)}</span></div>`;
-            }
-
-            for (let i = 0; i < labels.length; i++) {
-                tableHTML += `
-                    <tr>
-                        <td class="td-name">${labels[i]}</td>
-                        <td class="td-saw">${sawLens[i].toFixed(1)}</td>
-                    </tr>
-                `;
-            }
-            document.getElementById('resultsBody').innerHTML = tableHTML;
-        }
-
-        renderInputs();
-        window.addEventListener('resize', calculateAndDraw);
-    </script>
-</body>
-</html>
+                pos = get
