@@ -85,8 +85,8 @@
         let archHasPosts = false; 
         const OFFSET = 10; 
         const TAPE = 20;   
-        const PROFILE_THICKNESS = 11; // толщина профиля
-        const ARC_TAPE = 5;           // припуск на рез для дуги
+        const PROFILE_THICKNESS = 11;
+        const ARC_TAPE = 5;
 
         function setShape(shape, btn) {
             currentShape = shape;
@@ -177,6 +177,11 @@
         }
 
         function calculateAndDraw() {
+            const inputs = document.querySelectorAll('#inputFields input[type="number"]');
+            for (const inp of inputs) {
+                if (inp.value === '') return;
+            }
+
             if (currentShape === 'arch') {
                 drawArch();
                 return;
@@ -382,15 +387,11 @@
             document.getElementById('resultsBody').innerHTML = tableHTML;
         }
 
-        // --- РАСЧЁТ ДЛИНЫ ДУГИ ---
         function archArcLength(w, h) {
             const a = w / 2;
             if (h <= 0 || a <= 0) return 0;
 
-            // Радиус по внешнему контуру (стеклу)
             const R = (a * a + h * h) / (2 * h);
-
-            // Осевая линия профиля: сдвиг внутрь на половину толщины
             const R_mid = R - PROFILE_THICKNESS / 2;
             const a_mid = a - PROFILE_THICKNESS / 2;
 
@@ -403,6 +404,11 @@
         }
 
         function drawArch() {
+            const inputs = document.querySelectorAll('#inputFields input[type="number"]');
+            for (const inp of inputs) {
+                if (inp.value === '') return;
+            }
+
             const svg = document.getElementById('drawingArea');
             const overlay = document.getElementById('labelsOverlay');
             svg.innerHTML = ''; 
@@ -467,8 +473,6 @@
             const bottomWidth = innerW + TAPE;
             const sideHeight = (hs > 0) ? innerHs + TAPE : 0;
 
-            // Высота дуги: если есть стойки — разница между общей высотой и стойками,
-            // иначе — общая высота.
             const arcHeight = (hs > 0) ? (h - hs) : h;
             const archLength = archArcLength(w, arcHeight);
 
@@ -497,44 +501,4 @@
                 overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y + 40}px;"><span class="label-name">Низ</span><span class="label-value">${bottomWidth.toFixed(0)}</span></div>`;
                 
                 pos = getScreenXY(0, -h/2);
-                overlay.innerHTML += `<div class="label-text" style="left: ${Math.max(40, pos.x - 45)}px; top: ${pos.y}px;"><span class="label-name">Стойка</span><span class="label-value">${sideHeight.toFixed(0)}</span></div>`;
-
-                pos = getScreenXY(w, -h/2);
-                overlay.innerHTML += `<div class="label-text" style="left: ${Math.min(document.getElementById('canvasContainer').getBoundingClientRect().width - 40, pos.x + 45)}px; top: ${pos.y}px;"><span class="label-name">Стойка</span><span class="label-value">${sideHeight.toFixed(0)}</span></div>`;
-
-                pos = getScreenXY(w/2, -h/2);
-                overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y}px;"><span class="label-name">Дуга (гнуть)</span><span class="label-value">${archLength.toFixed(0)}</span></div>`;
-            } else {
-                labels = ['Низ', 'Изогнутая часть (гнуть)'];
-                sawLens = [bottomWidth, archLength];
-
-                let pos = getScreenXY(w/2, 0);
-                overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y + 40}px;"><span class="label-name">Низ</span><span class="label-value">${bottomWidth.toFixed(0)}</span></div>`;
-
-                pos = getScreenXY(w/2, -h/2);
-                overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y}px;"><span class="label-name">Дуга (гнуть)</span><span class="label-value">${archLength.toFixed(0)}</span></div>`;
-            }
-
-            for (let i = 0; i < labels.length; i++) {
-                tableHTML += `
-                    <tr>
-                        <td class="td-name">${labels[i]}</td>
-                        <td class="td-saw">${sawLens[i].toFixed(1)}</td>
-                    </tr>
-                `;
-            }
-            document.getElementById('resultsBody').innerHTML = tableHTML;
-        }
-
-        // Очистка поля при фокусе (выделение всего текста)
-        document.addEventListener('focusin', function(e) {
-            if (e.target.tagName === 'INPUT' && e.target.type === 'number') {
-                e.target.select();
-            }
-        });
-
-        renderInputs();
-        window.addEventListener('resize', calculateAndDraw);
-    </script>
-</body>
-</html>
+                overlay.innerHTML += `<div class="label-text" style="left: ${Math.max(40, pos.x - 45)}px; top: ${pos.y}px;"><span class
