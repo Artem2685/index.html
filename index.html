@@ -382,7 +382,7 @@
             document.getElementById('resultsBody').innerHTML = tableHTML;
         }
 
-        // --- НОВАЯ ФУНКЦИЯ РАСЧЁТА ДУГИ ---
+        // --- РАСЧЁТ ДЛИНЫ ДУГИ ---
         function archArcLength(w, h) {
             const a = w / 2;
             if (h <= 0 || a <= 0) return 0;
@@ -467,7 +467,6 @@
             const bottomWidth = innerW + TAPE;
             const sideHeight = (hs > 0) ? innerHs + TAPE : 0;
 
-            // --- РАСЧЁТ ДУГИ ---
             // Высота дуги: если есть стойки — разница между общей высотой и стойками,
             // иначе — общая высота.
             const arcHeight = (hs > 0) ? (h - hs) : h;
@@ -526,6 +525,13 @@
             }
             document.getElementById('resultsBody').innerHTML = tableHTML;
         }
+
+        // Очистка поля при фокусе (выделение всего текста)
+        document.addEventListener('focusin', function(e) {
+            if (e.target.tagName === 'INPUT' && e.target.type === 'number') {
+                e.target.select();
+            }
+        });
 
         renderInputs();
         window.addEventListener('resize', calculateAndDraw);
