@@ -501,4 +501,52 @@
                 overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y + 40}px;"><span class="label-name">Низ</span><span class="label-value">${bottomWidth.toFixed(0)}</span></div>`;
                 
                 pos = getScreenXY(0, -h/2);
-                overlay.innerHTML += `<div class="label-text" style="left: ${Math.max(40, pos.x - 45)}px; top: ${pos.y}px;"><span class
+                overlay.innerHTML += `<div class="label-text" style="left: ${Math.max(40, pos.x - 45)}px; top: ${pos.y}px;"><span class="label-name">Стойка</span><span class="label-value">${sideHeight.toFixed(0)}</span></div>`;
+
+                pos = getScreenXY(w, -h/2);
+                overlay.innerHTML += `<div class="label-text" style="left: ${Math.min(document.getElementById('canvasContainer').getBoundingClientRect().width - 40, pos.x + 45)}px; top: ${pos.y}px;"><span class="label-name">Стойка</span><span class="label-value">${sideHeight.toFixed(0)}</span></div>`;
+
+                pos = getScreenXY(w/2, -h/2);
+                overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y}px;"><span class="label-name">Дуга (гнуть)</span><span class="label-value">${archLength.toFixed(0)}</span></div>`;
+            } else {
+                labels = ['Низ', 'Изогнутая часть (гнуть)'];
+                sawLens = [bottomWidth, archLength];
+
+                let pos = getScreenXY(w/2, 0);
+                overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y + 40}px;"><span class="label-name">Низ</span><span class="label-value">${bottomWidth.toFixed(0)}</span></div>`;
+
+                pos = getScreenXY(w/2, -h/2);
+                overlay.innerHTML += `<div class="label-text" style="left: ${pos.x}px; top: ${pos.y}px;"><span class="label-name">Дуга (гнуть)</span><span class="label-value">${archLength.toFixed(0)}</span></div>`;
+            }
+
+            for (let i = 0; i < labels.length; i++) {
+                tableHTML += `
+                    <tr>
+                        <td class="td-name">${labels[i]}</td>
+                        <td class="td-saw">${sawLens[i].toFixed(1)}</td>
+                    </tr>
+                `;
+            }
+            document.getElementById('resultsBody').innerHTML = tableHTML;
+        }
+
+        // Очистка поля при фокусе — старое значение стирается
+        document.addEventListener('focusin', function(e) {
+            if (e.target.tagName === 'INPUT' && e.target.type === 'number') {
+                e.target.value = '';
+            }
+        });
+
+        // При потере фокуса, если поле пустое — ставим 0 и перерисовываем
+        document.addEventListener('focusout', function(e) {
+            if (e.target.tagName === 'INPUT' && e.target.type === 'number' && e.target.value === '') {
+                e.target.value = 0;
+                calculateAndDraw();
+            }
+        });
+
+        renderInputs();
+        window.addEventListener('resize', calculateAndDraw);
+    </script>
+</body>
+</html>
